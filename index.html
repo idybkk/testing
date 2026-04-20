@@ -1,0 +1,976 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Medical Plan Onboarding</title>
+  <style>
+    :root {
+      --bg: #f5efe6;
+      --bg-accent: radial-gradient(circle at top left, #fff6dd 0%, rgba(255, 246, 221, 0) 38%),
+        radial-gradient(circle at bottom right, #dcefe5 0%, rgba(220, 239, 229, 0) 36%);
+      --panel: rgba(255, 255, 255, 0.88);
+      --panel-strong: #ffffff;
+      --ink: #203128;
+      --muted: #60756a;
+      --line: #d7dfd5;
+      --brand: #1d6b52;
+      --brand-soft: #e6f3ee;
+      --warn: #a84b1c;
+      --shadow: 0 18px 50px rgba(32, 49, 40, 0.12);
+      --radius: 22px;
+      --radius-sm: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Avenir Next", "Segoe UI", sans-serif;
+      color: var(--ink);
+      background: var(--bg-accent), var(--bg);
+    }
+
+    .page {
+      min-height: 100vh;
+      padding: 32px 20px 60px;
+    }
+
+    .shell {
+      max-width: 1180px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 320px minmax(0, 1fr);
+      gap: 24px;
+      align-items: start;
+    }
+
+    .sidebar,
+    .panel {
+      background: var(--panel);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.7);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .sidebar {
+      position: sticky;
+      top: 24px;
+      padding: 28px;
+    }
+
+    .brand {
+      display: block;
+      width: min(100%, 240px);
+      margin-bottom: 20px;
+      height: auto;
+    }
+
+    .eyebrow {
+      margin: 0 0 12px;
+      font-size: 12px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--brand);
+      font-weight: 700;
+    }
+
+    h1 {
+      margin: 0 0 12px;
+      font-size: clamp(2rem, 4vw, 3rem);
+      line-height: 0.95;
+    }
+
+    .progress {
+      margin-top: 28px;
+      display: grid;
+      gap: 12px;
+    }
+
+    .step-pill {
+      border-radius: 999px;
+      padding: 12px 16px;
+      background: rgba(255, 255, 255, 0.66);
+      color: var(--muted);
+      border: 1px solid var(--line);
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .step-pill.active {
+      background: var(--brand-soft);
+      color: var(--brand);
+      border-color: rgba(29, 107, 82, 0.2);
+    }
+
+    .panel {
+      padding: 28px;
+    }
+
+    .form-header {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      align-items: flex-start;
+      margin-bottom: 20px;
+    }
+
+    .form-header h2 {
+      margin: 0;
+      font-size: 1.4rem;
+    }
+
+    .form-header p {
+      margin: 6px 0 0;
+      color: var(--muted);
+    }
+
+    .badge {
+      padding: 10px 12px;
+      border-radius: 999px;
+      background: var(--brand-soft);
+      color: var(--brand);
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .section-card {
+      background: var(--panel-strong);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 22px;
+      margin-bottom: 18px;
+    }
+
+    .section-card h3 {
+      margin: 0 0 6px;
+      font-size: 1.1rem;
+    }
+
+    .section-card > p {
+      margin: 0 0 18px;
+      color: var(--muted);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .field {
+      display: grid;
+      gap: 8px;
+    }
+
+    .field.full {
+      grid-column: 1 / -1;
+    }
+
+    label {
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .required {
+      color: var(--warn);
+    }
+
+    input,
+    select {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 14px 14px;
+      font: inherit;
+      color: var(--ink);
+      background: #fff;
+      transition: border-color 120ms ease, box-shadow 120ms ease, transform 120ms ease;
+    }
+
+    input:focus,
+    select:focus {
+      outline: none;
+      border-color: rgba(29, 107, 82, 0.55);
+      box-shadow: 0 0 0 4px rgba(29, 107, 82, 0.12);
+      transform: translateY(-1px);
+    }
+
+    .hint,
+    .status {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .inline-actions,
+    .footer-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+    }
+
+    button {
+      border: 0;
+      border-radius: 999px;
+      font: inherit;
+      font-weight: 700;
+      padding: 14px 18px;
+      cursor: pointer;
+      transition: transform 120ms ease, box-shadow 120ms ease, opacity 120ms ease;
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+    }
+
+    button:disabled {
+      cursor: not-allowed;
+      opacity: 0.45;
+      transform: none;
+    }
+
+    .primary {
+      background: var(--brand);
+      color: #fff;
+      box-shadow: 0 12px 24px rgba(29, 107, 82, 0.18);
+    }
+
+    .secondary {
+      background: #fff;
+      color: var(--ink);
+      border: 1px solid var(--line);
+    }
+
+    .ghost {
+      background: transparent;
+      color: var(--brand);
+      border: 1px dashed rgba(29, 107, 82, 0.3);
+    }
+
+    .dependent-list {
+      display: grid;
+      gap: 16px;
+    }
+
+    .dependent-card {
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 18px;
+      background: linear-gradient(180deg, #ffffff 0%, #fbfdfb 100%);
+    }
+
+    .dependent-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .dependent-top h4 {
+      margin: 0;
+      font-size: 1rem;
+    }
+
+    .review {
+      display: grid;
+      gap: 14px;
+    }
+
+    .review-row {
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 16px;
+      background: #fff;
+    }
+
+    .review-row h4 {
+      margin: 0 0 10px;
+    }
+
+    .review-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px 16px;
+    }
+
+    .review-grid div {
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .review-grid strong {
+      display: block;
+      color: var(--ink);
+      font-size: 12px;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+
+    .footer-actions {
+      margin-top: 24px;
+      justify-content: space-between;
+    }
+
+    .error-text {
+      color: var(--warn);
+      font-size: 13px;
+      margin-top: 4px;
+      display: none;
+    }
+
+    .field.invalid input,
+    .field.invalid select {
+      border-color: rgba(168, 75, 28, 0.55);
+      box-shadow: 0 0 0 4px rgba(168, 75, 28, 0.08);
+    }
+
+    .field.invalid .error-text {
+      display: block;
+    }
+
+    @media (max-width: 960px) {
+      .shell {
+        grid-template-columns: 1fr;
+      }
+
+      .sidebar {
+        position: static;
+      }
+    }
+
+    @media (max-width: 720px) {
+      .page {
+        padding: 18px 14px 42px;
+      }
+
+      .panel,
+      .sidebar,
+      .section-card {
+        padding: 18px;
+      }
+
+      .grid,
+      .review-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .form-header,
+      .footer-actions,
+      .dependent-top {
+        flex-direction: column;
+        align-items: stretch;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <div class="shell">
+      <aside class="sidebar">
+        <img
+          class="brand"
+          src="/Users/nagaraj.prasadh/Downloads/Images/Logos & Branding/Intellect logo with live your dreams-02.png"
+          alt="Intellect logo"
+        />
+        <h1>Medical Plan Onboarding</h1>
+
+        <div class="progress" id="progressNav">
+          <div class="step-pill active">1. Associate Details</div>
+          <div class="step-pill">2. Dependents</div>
+          <div class="step-pill">3. Review & Download</div>
+        </div>
+      </aside>
+
+      <main class="panel">
+        <div class="form-header">
+          <div>
+            <h2 id="stepTitle">Employee Details</h2>
+            <p id="stepDescription">Capture the member information first. Required fields are marked clearly.</p>
+          </div>
+          <div class="badge" id="stepBadge">Step 1 of 3</div>
+        </div>
+
+        <form id="insuranceForm" novalidate>
+          <section class="step-panel" data-step="0">
+            <div class="section-card">
+              <h3>Associate Information</h3>
+
+              <div class="grid">
+                <div class="field">
+                  <label for="employeeId">Associate ID <span class="required">*</span></label>
+                  <input id="employeeId" name="employeeId" type="text" required placeholder="e.g. C039" />
+                  <div class="error-text">Associate ID is required.</div>
+                </div>
+
+                <div class="field">
+                  <label for="fullName">Full Name as per ID / Passport <span class="required">*</span></label>
+                  <input id="fullName" name="fullName" type="text" required placeholder="First name, last name" />
+                  <div class="error-text">Full name is required.</div>
+                </div>
+
+                <div class="field">
+                  <label for="gender">Gender <span class="required">*</span></label>
+                  <select id="gender" name="gender" required>
+                    <option value="">Select gender</option>
+                    <option value="Male">Male</option>
+                    <option value="Female">Female</option>
+                  </select>
+                  <div class="error-text">Please choose a gender.</div>
+                </div>
+
+                <div class="field">
+                  <label for="idNumber">Passport or National ID Number <span class="required">*</span></label>
+                  <input id="idNumber" name="idNumber" type="text" required placeholder="Enter ID number" />
+                  <div class="error-text">ID or passport number is required.</div>
+                </div>
+
+                <div class="field">
+                  <label for="nationality">Nationality <span class="required">*</span></label>
+                  <input id="nationality" name="nationality" type="text" required placeholder="Enter nationality" />
+                  <div class="error-text">Nationality is required.</div>
+                </div>
+
+                <div class="field">
+                  <label for="dob">Date of Birth <span class="required">*</span></label>
+                  <input id="dob" name="dob" type="date" required />
+                  <div class="error-text">Date of birth is required.</div>
+                </div>
+
+                <div class="field">
+                  <label for="email">Official Email ID <span class="required">*</span></label>
+                  <input id="email" name="email" type="email" required placeholder="name@company.com" />
+                  <div class="error-text">Enter a valid official email address.</div>
+                </div>
+
+                <div class="field">
+                  <label for="country">Country of Residence <span class="required">*</span></label>
+                  <select id="country" name="country" required>
+                    <option value="">Select country</option>
+                    <option value="Indonesia">Indonesia</option>
+                    <option value="Malaysia">Malaysia</option>
+                    <option value="Singapore">Singapore</option>
+                    <option value="Thailand">Thailand</option>
+                  </select>
+                  <div class="error-text">Country of residence is required.</div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="step-panel" data-step="1" hidden>
+            <div class="section-card">
+              <h3>Dependents</h3>
+              <p>Add family members only if coverage is needed. You can include up to four dependents.</p>
+
+              <div class="inline-actions" style="margin-bottom: 16px;">
+                <button type="button" class="ghost" id="addDependentBtn">Add Dependent</button>
+                <span class="status" id="dependentStatus">0 of 4 dependents added</span>
+              </div>
+
+              <div class="dependent-list" id="dependentList"></div>
+            </div>
+          </section>
+
+          <section class="step-panel" data-step="2" hidden>
+            <div class="section-card">
+              <h3>Review Before Export</h3>
+              <p>Check the summary, then download a clean CSV file with the same dependent column structure as your current sheet.</p>
+              <div class="review" id="reviewContent"></div>
+            </div>
+          </section>
+
+          <div class="footer-actions">
+            <div class="inline-actions">
+              <button type="button" class="secondary" id="backBtn" disabled>Back</button>
+              <button type="button" class="primary" id="nextBtn">Continue</button>
+            </div>
+
+            <div class="inline-actions">
+              <button type="button" class="secondary" id="resetBtn">Reset</button>
+              <button type="button" class="primary" id="downloadBtn" hidden>Download CSV</button>
+            </div>
+          </div>
+        </form>
+      </main>
+    </div>
+  </div>
+
+  <template id="dependentTemplate">
+    <article class="dependent-card">
+      <div class="dependent-top">
+        <h4>Dependent <span class="dependent-number"></span></h4>
+        <button type="button" class="secondary remove-dependent">Remove</button>
+      </div>
+
+      <div class="grid">
+        <div class="field">
+          <label>Full Name <span class="required">*</span></label>
+          <input type="text" data-key="fullName" placeholder="Dependent full name" required />
+          <div class="error-text">Full name is required.</div>
+        </div>
+
+        <div class="field">
+          <label>Gender <span class="required">*</span></label>
+          <select data-key="gender" required>
+            <option value="">Select gender</option>
+            <option value="Male">Male</option>
+            <option value="Female">Female</option>
+          </select>
+          <div class="error-text">Please choose a gender.</div>
+        </div>
+
+        <div class="field">
+          <label>Nationality <span class="required">*</span></label>
+          <input type="text" data-key="nationality" placeholder="Nationality" required />
+          <div class="error-text">Nationality is required.</div>
+        </div>
+
+        <div class="field">
+          <label>Date of Birth <span class="required">*</span></label>
+          <input type="date" data-key="dob" required />
+          <div class="error-text">Date of birth is required.</div>
+        </div>
+
+        <div class="field">
+          <label>Relationship with Member <span class="required">*</span></label>
+          <select data-key="relationship" required>
+            <option value="">Select relationship</option>
+            <option value="Spouse">Spouse</option>
+            <option value="Child">Child</option>
+          </select>
+          <div class="error-text">Relationship is required.</div>
+        </div>
+
+        <div class="field">
+          <label>Passport or National ID Number <span class="required">*</span></label>
+          <input type="text" data-key="idNumber" placeholder="Dependent ID number" required />
+          <div class="error-text">ID or passport number is required.</div>
+        </div>
+      </div>
+    </article>
+  </template>
+
+  <script>
+    const maxDependents = 4;
+    const stepMeta = [
+      {
+        title: "Associate Details",
+        description: "Capture the member information first. Required fields are marked clearly."
+      },
+      {
+        title: "Dependents",
+        description: "Show dependents only when needed and cap the list at four to match your process."
+      },
+      {
+        title: "Review & Download",
+        description: "Confirm the data, then export it as a CSV file."
+      }
+    ];
+
+    const state = {
+      step: 0,
+      dependents: []
+    };
+
+    const form = document.getElementById("insuranceForm");
+    const stepPanels = Array.from(document.querySelectorAll(".step-panel"));
+    const progressPills = Array.from(document.querySelectorAll(".step-pill"));
+    const stepTitle = document.getElementById("stepTitle");
+    const stepDescription = document.getElementById("stepDescription");
+    const stepBadge = document.getElementById("stepBadge");
+    const nextBtn = document.getElementById("nextBtn");
+    const backBtn = document.getElementById("backBtn");
+    const resetBtn = document.getElementById("resetBtn");
+    const downloadBtn = document.getElementById("downloadBtn");
+    const addDependentBtn = document.getElementById("addDependentBtn");
+    const dependentStatus = document.getElementById("dependentStatus");
+    const dependentList = document.getElementById("dependentList");
+    const dependentTemplate = document.getElementById("dependentTemplate");
+    const reviewContent = document.getElementById("reviewContent");
+
+    function updateStepUI() {
+      stepPanels.forEach((panel, index) => {
+        panel.hidden = index !== state.step;
+      });
+
+      progressPills.forEach((pill, index) => {
+        pill.classList.toggle("active", index === state.step);
+      });
+
+      const meta = stepMeta[state.step];
+      stepTitle.textContent = meta.title;
+      stepDescription.textContent = meta.description;
+      stepBadge.textContent = `Step ${state.step + 1} of ${stepMeta.length}`;
+      backBtn.disabled = state.step === 0;
+      nextBtn.hidden = state.step === stepMeta.length - 1;
+      downloadBtn.hidden = state.step !== stepMeta.length - 1;
+    }
+
+    function getEmployeeFields() {
+      return [
+        "employeeId",
+        "fullName",
+        "gender",
+        "idNumber",
+        "nationality",
+        "dob",
+        "email",
+        "country"
+      ];
+    }
+
+    function getRelationshipError(field) {
+      if (!field || field.dataset.key !== "relationship") return "";
+      if (!field.value) return "Relationship is required.";
+
+      if (field.value === "Spouse") {
+        const spouseCount = state.dependents.reduce((count, item) => {
+          return count + (item.inputs.relationship.value === "Spouse" ? 1 : 0);
+        }, 0);
+
+        if (spouseCount > 1) {
+          return "Only one spouse can be added.";
+        }
+      }
+
+      return "";
+    }
+
+    function validateField(field) {
+      const wrapper = field.closest(".field");
+      if (!wrapper) return true;
+      const errorEl = wrapper.querySelector(".error-text");
+
+      let valid = true;
+      let customError = "";
+      if (field.hasAttribute("required") && !field.value.trim()) {
+        valid = false;
+      }
+
+      if (valid && field.type === "email" && field.value.trim()) {
+        valid = field.checkValidity();
+      }
+
+      if (valid) {
+        customError = getRelationshipError(field);
+        if (customError) {
+          valid = false;
+        }
+      }
+
+      wrapper.classList.toggle("invalid", !valid);
+      if (errorEl && customError) {
+        errorEl.textContent = customError;
+      } else if (errorEl && field.dataset.key === "relationship") {
+        errorEl.textContent = "Relationship is required.";
+      }
+      return valid;
+    }
+
+    function validateSpouseUniqueness() {
+      state.dependents.forEach((item) => validateField(item.inputs.relationship));
+    }
+
+    function validateStep(stepIndex) {
+      if (stepIndex === 0) {
+        const fields = getEmployeeFields().map((name) => form.elements[name]);
+        const valid = fields.every(validateField);
+        if (!valid) {
+          const firstInvalid = fields.find((field) => !validateField(field));
+          if (firstInvalid) firstInvalid.focus();
+        }
+        return valid;
+      }
+
+      if (stepIndex === 1) {
+        for (const item of state.dependents) {
+          const fields = Object.values(item.inputs);
+          const valid = fields.every(validateField);
+          if (!valid) {
+            const firstInvalid = fields.find((field) => !validateField(field));
+            if (firstInvalid) firstInvalid.focus();
+            return false;
+          }
+        }
+      }
+
+      return true;
+    }
+
+    function addDependent(prefill = {}) {
+      if (state.dependents.length >= maxDependents) return;
+
+      const node = dependentTemplate.content.firstElementChild.cloneNode(true);
+      const numberEl = node.querySelector(".dependent-number");
+      const removeBtn = node.querySelector(".remove-dependent");
+      const inputs = {};
+
+      node.querySelectorAll("[data-key]").forEach((input) => {
+        const key = input.dataset.key;
+        input.value = prefill[key] || "";
+        input.addEventListener("blur", () => validateField(input));
+        if (key === "relationship") {
+          input.addEventListener("change", validateSpouseUniqueness);
+        }
+        inputs[key] = input;
+      });
+
+      removeBtn.addEventListener("click", () => {
+        const index = state.dependents.findIndex((item) => item.node === node);
+        if (index >= 0) {
+          state.dependents.splice(index, 1);
+          node.remove();
+          refreshDependents();
+          validateSpouseUniqueness();
+        }
+      });
+
+      dependentList.appendChild(node);
+      state.dependents.push({ node, numberEl, inputs });
+      refreshDependents();
+    }
+
+    function refreshDependents() {
+      state.dependents.forEach((item, index) => {
+        item.numberEl.textContent = String(index + 1);
+      });
+
+      dependentStatus.textContent = `${state.dependents.length} of ${maxDependents} dependents added`;
+      addDependentBtn.disabled = state.dependents.length >= maxDependents;
+    }
+
+    function employeeData() {
+      return {
+        timestamp: new Date().toISOString(),
+        employeeId: form.elements.employeeId.value.trim(),
+        fullName: form.elements.fullName.value.trim(),
+        gender: form.elements.gender.value,
+        idNumber: form.elements.idNumber.value.trim(),
+        nationality: form.elements.nationality.value.trim(),
+        dob: form.elements.dob.value,
+        email: form.elements.email.value.trim(),
+        country: form.elements.country.value.trim()
+      };
+    }
+
+    function dependentData() {
+      return state.dependents.map((item) => ({
+        fullName: item.inputs.fullName.value.trim(),
+        gender: item.inputs.gender.value,
+        nationality: item.inputs.nationality.value.trim(),
+        dob: item.inputs.dob.value,
+        relationship: item.inputs.relationship.value,
+        idNumber: item.inputs.idNumber.value.trim()
+      }));
+    }
+
+    function renderReview() {
+      const employee = employeeData();
+      const dependents = dependentData();
+
+          const employeeReview = `
+        <div class="review-row">
+          <h4>Associate</h4>
+          <div class="review-grid">
+            <div><strong>Associate ID</strong>${employee.employeeId || "-"}</div>
+            <div><strong>Full Name</strong>${employee.fullName || "-"}</div>
+            <div><strong>Gender</strong>${employee.gender || "-"}</div>
+            <div><strong>ID / Passport</strong>${employee.idNumber || "-"}</div>
+            <div><strong>Nationality</strong>${employee.nationality || "-"}</div>
+            <div><strong>Date of Birth</strong>${employee.dob || "-"}</div>
+            <div><strong>Official Email</strong>${employee.email || "-"}</div>
+            <div><strong>Country of Residence</strong>${employee.country || "-"}</div>
+          </div>
+        </div>
+      `;
+
+      const dependentReview = dependents.length
+        ? dependents.map((dep, index) => `
+          <div class="review-row">
+            <h4>Dependent ${index + 1}</h4>
+            <div class="review-grid">
+              <div><strong>Full Name</strong>${dep.fullName || "-"}</div>
+              <div><strong>Gender</strong>${dep.gender || "-"}</div>
+              <div><strong>Nationality</strong>${dep.nationality || "-"}</div>
+              <div><strong>Date of Birth</strong>${dep.dob || "-"}</div>
+              <div><strong>Relationship</strong>${dep.relationship || "-"}</div>
+              <div><strong>ID / Passport</strong>${dep.idNumber || "-"}</div>
+            </div>
+          </div>
+        `).join("")
+        : `
+          <div class="review-row">
+            <h4>Dependents</h4>
+            <div class="review-grid">
+              <div><strong>Status</strong>No dependents added</div>
+            </div>
+          </div>
+        `;
+
+      reviewContent.innerHTML = employeeReview + dependentReview;
+    }
+
+    function csvEscape(value) {
+      const stringValue = String(value ?? "");
+      if (/[",\n]/.test(stringValue)) {
+        return `"${stringValue.replace(/"/g, '""')}"`;
+      }
+      return stringValue;
+    }
+
+    function slugifyFilePart(value) {
+      return String(value ?? "")
+        .trim()
+        .replace(/\s+/g, "_")
+        .replace(/[^a-zA-Z0-9_-]/g, "")
+        .replace(/_+/g, "_");
+    }
+
+    function buildCsv() {
+      const employee = employeeData();
+      const dependents = dependentData();
+      const columns = [
+        "Timestamp",
+        "Empoye ID",
+        "Full Name as per ID/Passport (First Name, Last Name)",
+        "Gender",
+        "Passport or National ID Number",
+        "Nationality",
+        "Date of Birth",
+        "Email ID  (official)",
+        "Country of Residence",
+        "Full Name (Dependent 1)",
+        "Dependent 1 Gender",
+        "Dependent 1 Nationality",
+        "Dependent 1 Date of Birth",
+        "Dependent 1 Relationship with Member",
+        "Dependent 1 Passport or National ID Number",
+        "Full Name (Dependent 2)",
+        "Dependent 2 Gender",
+        "Dependent 2 Nationality",
+        "Dependent 2 Date of Birth",
+        "Dependent 2 Relationship with Member",
+        "Dependent 2 Passport or National ID Number",
+        "Full Name (Dependent 3)",
+        "Dependent 3 Gender",
+        "Dependent 3 Nationality",
+        "Dependent 3 Date of Birth",
+        "Dependent 3 Relationship with Member",
+        "Dependent 3 Passport or National ID Number",
+        "Full Name (Dependent 4)",
+        "Dependent 4 Gender",
+        "Dependent 4 Nationality",
+        "Dependent 4 Date of Birth",
+        "Dependent 4 Relationship with Member",
+        "Dependent 4 Passport or National ID Number"
+      ];
+
+      const row = [
+        employee.timestamp,
+        employee.employeeId,
+        employee.fullName,
+        employee.gender,
+        employee.idNumber,
+        employee.nationality,
+        employee.dob,
+        employee.email,
+        employee.country
+      ];
+
+      for (let i = 0; i < maxDependents; i += 1) {
+        const dep = dependents[i] || {};
+        row.push(
+          dep.fullName || "",
+          dep.gender || "",
+          dep.nationality || "",
+          dep.dob || "",
+          dep.relationship || "",
+          dep.idNumber || ""
+        );
+      }
+
+      return `${columns.map(csvEscape).join(",")}\n${row.map(csvEscape).join(",")}`;
+    }
+
+    function downloadCsv() {
+      const employee = employeeData();
+      const csv = buildCsv();
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      const stamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, "-");
+      const employeePrefix = [
+        slugifyFilePart(employee.employeeId),
+        slugifyFilePart(employee.fullName)
+      ].filter(Boolean).join("_");
+      link.href = url;
+      link.download = `${employeePrefix || "medical-insurance-onboarding"}_${stamp}.csv`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    function nextStep() {
+      if (!validateStep(state.step)) return;
+
+      if (state.step < stepMeta.length - 1) {
+        state.step += 1;
+      }
+
+      if (state.step === 2) {
+        renderReview();
+      }
+
+      updateStepUI();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function previousStep() {
+      if (state.step === 0) return;
+      state.step -= 1;
+      updateStepUI();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function resetForm() {
+      form.reset();
+      state.step = 0;
+      state.dependents = [];
+      dependentList.innerHTML = "";
+      reviewContent.innerHTML = "";
+      document.querySelectorAll(".field.invalid").forEach((field) => {
+        field.classList.remove("invalid");
+      });
+      refreshDependents();
+      updateStepUI();
+    }
+
+    addDependentBtn.addEventListener("click", () => addDependent());
+    nextBtn.addEventListener("click", nextStep);
+    backBtn.addEventListener("click", previousStep);
+    resetBtn.addEventListener("click", resetForm);
+    downloadBtn.addEventListener("click", () => {
+      if (!validateStep(2)) return;
+      downloadCsv();
+    });
+
+    form.addEventListener("input", (event) => {
+      const target = event.target;
+      if (target.matches("input, select")) {
+        validateField(target);
+      }
+    });
+
+    refreshDependents();
+    updateStepUI();
+  </script>
+</body>
+</html>
